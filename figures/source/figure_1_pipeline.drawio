@@ -1,0 +1,154 @@
+<mxfile host="app.diagrams.net" modified="2026-05-19T00:00:00.000Z" agent="GeoNLP-paper-template" version="22.0.0" type="device">
+  <diagram id="figure-1-pipeline" name="Figure 1 — Pipeline Architecture">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============================================================
+             FIGURE 1 — Pipeline architecture
+             Solid arrows = implemented data flow
+             Dashed arrows = future extensions (not in this paper)
+             Edit shapes in draw.io; positions are intentionally on-grid.
+             ============================================================ -->
+
+        <!-- ===== Source: xDD Snippet API ===== -->
+        <mxCell id="xdd"
+                value="&lt;b&gt;xDD Snippet API&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:9px;color:#555&quot;&gt;https://xdd.wisc.edu/api/snippets&lt;br/&gt;~18.66 M indexed documents&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;verticalAlign=middle;"
+                vertex="1" parent="1">
+          <mxGeometry x="325" y="40" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Stage 1: Harvest ===== -->
+        <mxCell id="harvester"
+                value="&lt;b&gt;Python Harvester&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:9px;color:#555&quot;&gt;iter_snippets() · pagination&lt;br/&gt;retry / backoff · BibJSON&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;"
+                vertex="1" parent="1">
+          <mxGeometry x="325" y="150" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Stage 2: Preprocessing ===== -->
+        <mxCell id="preprocess"
+                value="&lt;b&gt;Text Preprocessor&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:9px;color:#555&quot;&gt;tokenize · stop-word removal&lt;br/&gt;NLTK lemmatize · Porter stem&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;"
+                vertex="1" parent="1">
+          <mxGeometry x="325" y="260" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Stage 3: PostgreSQL Database (container) ===== -->
+        <mxCell id="db-container"
+                value="&lt;b&gt;PostgreSQL Database&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:9px;color:#555&quot;&gt;in-database stored procedures: PMI · joint entropy · NPMI&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;verticalAlign=top;"
+                vertex="1" parent="1">
+          <mxGeometry x="125" y="370" width="600" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Inner tables -->
+        <mxCell id="tbl-processed"
+                value="processed_terms"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e0;strokeColor=#d6b656;fontSize=9;fontStyle=0;"
+                vertex="1" parent="1">
+          <mxGeometry x="145" y="430" width="125" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-counts"
+                value="term_counts"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e0;strokeColor=#d6b656;fontSize=9;fontStyle=0;"
+                vertex="1" parent="1">
+          <mxGeometry x="280" y="430" width="125" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-cooc"
+                value="term_cooccurrence&#10;(32 partitions)"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e0;strokeColor=#d6b656;fontSize=9;fontStyle=0;"
+                vertex="1" parent="1">
+          <mxGeometry x="415" y="430" width="155" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-requests"
+                value="term_requests"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e0;strokeColor=#d6b656;fontSize=9;fontStyle=0;"
+                vertex="1" parent="1">
+          <mxGeometry x="580" y="430" width="125" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Stage 4a: Notebooks ===== -->
+        <mxCell id="notebooks"
+                value="&lt;b&gt;Jupyter Notebooks&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:9px;color:#555&quot;&gt;analysis · figures · tables&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;verticalAlign=middle;"
+                vertex="1" parent="1">
+          <mxGeometry x="180" y="570" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Stage 4b: Web Application ===== -->
+        <mxCell id="webapp"
+                value="&lt;b&gt;FastAPI Web Application&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:9px;color:#555&quot;&gt;app.terra-datasystems.com&lt;br/&gt;tables · networks · word clouds · search&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;verticalAlign=middle;"
+                vertex="1" parent="1">
+          <mxGeometry x="470" y="570" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Future Extensions (dashed-edged box) ===== -->
+        <mxCell id="future"
+                value="&lt;b&gt;Future Extensions&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:9px;color:#555&quot;&gt;Full-text linking (institutional access)&lt;br/&gt;Embedding / vector representations&lt;br/&gt;Knowledge-graph export (RDF / GeoSciML)&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;dashPattern=6 4;fontSize=11;verticalAlign=middle;"
+                vertex="1" parent="1">
+          <mxGeometry x="470" y="700" width="280" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== EDGES (solid = implemented) ===== -->
+        <mxCell id="e-xdd-harvester"
+                style="endArrow=classic;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=1.5;"
+                edge="1" parent="1" source="xdd" target="harvester">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-harvester-preprocess"
+                style="endArrow=classic;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=1.5;"
+                edge="1" parent="1" source="harvester" target="preprocess">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-preprocess-db"
+                style="endArrow=classic;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=1.5;"
+                edge="1" parent="1" source="preprocess" target="db-container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-db-notebooks"
+                style="endArrow=classic;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=1.5;"
+                edge="1" parent="1" source="db-container" target="notebooks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-db-webapp"
+                style="endArrow=classic;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=1.5;"
+                edge="1" parent="1" source="db-container" target="webapp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== DASHED edge to future work ===== -->
+        <mxCell id="e-webapp-future"
+                style="endArrow=classic;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=6 4;"
+                edge="1" parent="1" source="webapp" target="future">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Legend ===== -->
+        <mxCell id="legend"
+                value="&lt;b&gt;Legend&lt;/b&gt;&#10;━━━━&gt;  implemented data flow&#10;┄┄┄&gt;  future extension (not in this paper)"
+                style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fillColor=none;strokeColor=none;"
+                vertex="1" parent="1">
+          <mxGeometry x="60" y="830" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Title (optional — most journals embed caption separately) ===== -->
+        <mxCell id="title"
+                value="Figure 1. Pipeline architecture."
+                style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;fillColor=none;strokeColor=none;"
+                vertex="1" parent="1">
+          <mxGeometry x="225" y="900" width="400" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

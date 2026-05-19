@@ -1,0 +1,144 @@
+<mxfile host="app.diagrams.net" modified="2026-05-19T00:00:00.000Z" agent="GeoNLP-paper-template" version="22.0.0" type="device">
+  <diagram id="figure-2-schema" name="Figure 2 — PostgreSQL Schema">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============================================================
+             FIGURE 2 — Simplified PostgreSQL schema
+             - PK rows shown with [PK] suffix and bold
+             - FK relationships shown with labelled edges
+             - Stored procedures listed inline at the bottom of each
+               table for context, not as separate objects (they don't
+               have their own schema-level identity in Postgres)
+             - The hash-partitioning of term_cooccurrence is noted but
+               not expanded; in production this is split across 32
+               partitions (term_cooccurrence_p0 ... p31)
+             ============================================================ -->
+
+        <!-- ===== Table: processed_terms ===== -->
+        <mxCell id="t-processed"
+                value="&lt;b&gt;processed_terms&lt;/b&gt;"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;verticalAlign=top;fontStyle=1;"
+                vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t-processed-cols"
+                value="&lt;b&gt;term : text&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666&quot;&gt;[PK]&lt;/span&gt;&#10;&lt;span style=&quot;font-size:9px;color:#999&quot;&gt;Audit log: which terms have been ingested&lt;/span&gt;"
+                style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fillColor=none;strokeColor=none;"
+                vertex="1" parent="1">
+          <mxGeometry x="92" y="90" width="256" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Table: term_counts ===== -->
+        <mxCell id="t-counts"
+                value="&lt;b&gt;term_counts&lt;/b&gt;"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;verticalAlign=top;fontStyle=1;"
+                vertex="1" parent="1">
+          <mxGeometry x="80" y="220" width="280" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="t-counts-cols"
+                value="&lt;b&gt;word : text&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666&quot;&gt;[PK]&lt;/span&gt;&#10;count : bigint&#10;probability : double precision&#10;&lt;br/&gt;&#10;&lt;span style=&quot;font-size:9px;color:#666&quot;&gt;Snapshot provenance (per-row):&lt;/span&gt;&#10;mining_max_acquired : date&#10;mining_total_docs : bigint&#10;mining_tokens_per_doc : integer"
+                style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fillColor=none;strokeColor=none;"
+                vertex="1" parent="1">
+          <mxGeometry x="92" y="250" width="256" height="165" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Table: term_cooccurrence ===== -->
+        <mxCell id="t-cooc"
+                value="&lt;b&gt;term_cooccurrence&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666;font-weight:normal&quot;&gt;(hash-partitioned ×32)&lt;/span&gt;"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;verticalAlign=top;fontStyle=1;"
+                vertex="1" parent="1">
+          <mxGeometry x="450" y="220" width="320" height="225" as="geometry" />
+        </mxCell>
+        <mxCell id="t-cooc-cols"
+                value="&lt;b&gt;word_1 : text&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666&quot;&gt;[PK, FK → processed_terms.term, FK → term_counts.word]&lt;/span&gt;&#10;&lt;b&gt;word_2 : text&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666&quot;&gt;[PK, FK → term_counts.word]&lt;/span&gt;&#10;count : bigint&#10;prob_w1w2 : double precision&#10;mutual_information : double precision&#10;entropy_w1w2 : double precision&#10;&lt;br/&gt;&#10;mining_max_acquired : date"
+                style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fillColor=none;strokeColor=none;"
+                vertex="1" parent="1">
+          <mxGeometry x="462" y="250" width="296" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Table: term_requests ===== -->
+        <mxCell id="t-requests"
+                value="&lt;b&gt;term_requests&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666;font-weight:normal&quot;&gt;(independent queue)&lt;/span&gt;"
+                style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=top;fontStyle=1;"
+                vertex="1" parent="1">
+          <mxGeometry x="450" y="540" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="t-requests-cols"
+                value="&lt;b&gt;id : integer&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666&quot;&gt;[PK]&lt;/span&gt;&#10;term : varchar(255) &lt;span style=&quot;font-size:9px;color:#666&quot;&gt;[UNIQUE]&lt;/span&gt;&#10;status : varchar &lt;span style=&quot;font-size:9px;color:#999&quot;&gt;(pending|running|done|failed)&lt;/span&gt;&#10;requested_at : timestamp&#10;started_at : timestamp&#10;processed_at : timestamp&#10;error_message : text&#10;request_count : integer"
+                style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fillColor=none;strokeColor=none;"
+                vertex="1" parent="1">
+          <mxGeometry x="462" y="570" width="296" height="165" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Stored procedures (annotation, not a table) ===== -->
+        <mxCell id="procs"
+                value="&lt;b&gt;Stored procedures&lt;/b&gt; &lt;span style=&quot;font-size:9px;color:#666&quot;&gt;(invoked during ingestion)&lt;/span&gt;&#10;&lt;span style=&quot;font-size:10px;&quot;&gt;• update_probabilities() — normalizes counts by total tokens&lt;/span&gt;&#10;&lt;span style=&quot;font-size:10px;&quot;&gt;• update_mutual_information() — pointwise MI from joint &amp; marginal probs&lt;/span&gt;&#10;&lt;span style=&quot;font-size:10px;&quot;&gt;• update_word_entropy() — Shannon entropy per term&lt;/span&gt;&#10;&lt;span style=&quot;font-size:10px;&quot;&gt;• update_word_cooccurrence_entropy() — joint entropy per term pair&lt;/span&gt;&#10;&lt;span style=&quot;font-size:10px;&quot;&gt;• update_all_statistics() — orchestrator that calls the above&lt;/span&gt;"
+                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;verticalAlign=top;align=left;"
+                vertex="1" parent="1">
+          <mxGeometry x="80" y="540" width="320" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- ===== FK edges =====
+             Edge convention: arrow points FROM the FK column
+             TO the table containing the referenced PK. Labels
+             annotate the source column. -->
+
+        <!-- term_cooccurrence.word_1 → processed_terms.term (CASCADE) -->
+        <mxCell id="fk-cooc-processed"
+                value="word_1&#10;&lt;span style=&quot;font-size:9px;color:#666&quot;&gt;ON DELETE CASCADE&lt;/span&gt;"
+                style="endArrow=open;html=1;exitX=0;exitY=0;exitDx=0;exitDy=20;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=9;align=center;verticalAlign=bottom;"
+                edge="1" parent="1" source="t-cooc" target="t-processed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- term_cooccurrence.word_2 → term_counts.word (drawn as second edge with different exit) -->
+        <mxCell id="fk-cooc-counts-w2"
+                value="word_2"
+                style="endArrow=open;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.4;entryDx=0;entryDy=0;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=9;align=center;verticalAlign=bottom;"
+                edge="1" parent="1" source="t-cooc" target="t-counts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- term_cooccurrence.word_1 → term_counts.word (third edge) -->
+        <mxCell id="fk-cooc-counts-w1"
+                value="word_1"
+                style="endArrow=open;html=1;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=1;entryY=0.7;entryDx=0;entryDy=0;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=9;align=center;verticalAlign=bottom;"
+                edge="1" parent="1" source="t-cooc" target="t-counts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Stored-procs annotation arrow (informational) -->
+        <mxCell id="proc-arrow"
+                value=""
+                style="endArrow=open;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#d6b656;strokeWidth=1.5;dashed=1;dashPattern=4 4;"
+                edge="1" parent="1" source="procs" target="t-counts">
+          <mxGeometry relative="1" as="geometry" />
+          <Array as="points">
+            <mxPoint x="420" y="620" />
+            <mxPoint x="420" y="320" />
+          </Array>
+        </mxCell>
+
+        <!-- ===== Title ===== -->
+        <mxCell id="title"
+                value="Figure 2. Simplified PostgreSQL schema."
+                style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;fillColor=none;strokeColor=none;"
+                vertex="1" parent="1">
+          <mxGeometry x="220" y="20" width="400" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Legend ===== -->
+        <mxCell id="legend"
+                value="&lt;b&gt;Legend&lt;/b&gt;&#10;&lt;span style=&quot;color:#6c8ebf&quot;&gt;━━&gt;&lt;/span&gt; foreign key (referenced table on arrow tip)&#10;&lt;span style=&quot;color:#d6b656&quot;&gt;┄┄&gt;&lt;/span&gt; stored procedures act on the table on arrow tip&#10;&lt;span style=&quot;color:#666&quot;&gt;[PK]&lt;/span&gt; primary key &lt;span style=&quot;color:#666&quot;&gt;[FK]&lt;/span&gt; foreign key"
+                style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fillColor=#fafafa;strokeColor=#cccccc;"
+                vertex="1" parent="1">
+          <mxGeometry x="80" y="770" width="690" height="80" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

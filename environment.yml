@@ -1,0 +1,26 @@
+name: geonlp-paper
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - jupyter
+  - jupyterlab
+  - ipykernel
+  # Core data stack
+  - pandas
+  - numpy
+  - scipy
+  # Database
+  - sqlalchemy>=2.0
+  - psycopg2
+  - conda-forge::python-dotenv
+  # Figures
+  - matplotlib
+  - seaborn
+  - networkx
+  - conda-forge::wordcloud
+  # Table formatting
+  - tabulate                # for markdown / latex export
+  # NLP utilities (for any re-tokenization needed downstream)
+  - nltk

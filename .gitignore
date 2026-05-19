@@ -1,0 +1,32 @@
+# Environment
+.env
+*.env
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Conda / venv
+.conda/
+venv/
+env/
+
+# Jupyter
+.jupyter/
+*.ipynb~
+
+# Generated outputs are checked in (so the published paper figures
+# are reproducible without re-running) but local cache / logs are not.
+logs/
+cache/
+*.log
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
