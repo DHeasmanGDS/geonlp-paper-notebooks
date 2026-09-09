@@ -230,10 +230,54 @@ def figure_wordcloud(partner_counts: dict[str, int],
         colormap="viridis",
         prefer_horizontal=0.9,
         relative_scaling=0.4,
+        random_state=42,  # deterministic layout for reproducibility
     ).generate_from_frequencies(partner_counts)
 
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.imshow(wc, interpolation="bilinear")
     ax.set_axis_off()
+    fig.tight_layout()
+    return fig
+
+
+def figure_snippet_distribution_msc_anchor(df_top: pd.DataFrame,
+                                           anchor_term: str,
+                                           anchor_count: int) -> plt.Figure:
+    """Figure 3 as published: top-N MSc-curated terms (blue), a visual gap,
+    and a long-tail anchor bar (orange), log-scale y.
+
+    Mirrors the layout of the portal-side generator that produced the
+    manuscript figure, driven from live data instead of hardcoded values.
+    Expects df_top with columns `term`, `snippets`, sorted descending.
+    """
+    terms = df_top["term"].tolist()
+    counts = df_top["snippets"].tolist()
+    n_top = len(terms)
+    gap = 4
+    anchor_x = n_top + gap
+
+    fig, ax = plt.subplots(figsize=(9.0, 4.5))
+    ax.bar(range(n_top), counts, color="#3a6ea5", edgecolor="white",
+           linewidth=0.6, label="Top-50 most-returned terms (MSc-curated subset)")
+    ax.bar([anchor_x], [anchor_count], color="#c66a3a", edgecolor="white",
+           linewidth=0.6, label=f"Long-tail anchor ({anchor_term})")
+    for x in (n_top + 1, n_top + 2, n_top + 3):
+        ax.plot(x, 10 ** 4.5, marker="o", color="#999999", markersize=2)
+    ax.annotate("long tail\n(intermediate ranks omitted)",
+                xy=(n_top + gap / 2, 10 ** 4.0), ha="center", va="center",
+                fontsize=7, color="#666666", style="italic")
+    ax.set_yscale("log")
+    ax.set_xticks(list(range(n_top)) + [anchor_x])
+    ax.set_xticklabels(terms + [anchor_term], rotation=65, fontsize=7,
+                       ha="right", rotation_mode="anchor")
+    ax.set_xlim(-0.6, anchor_x + 0.6)
+    ax.set_ylim(5e2, 5e7)
+    ax.set_ylabel("Snippet count (log scale)", fontsize=10)
+    ax.set_xlabel("Seed term (ranked by frequency)", fontsize=10)
+    ax.grid(axis="y", which="major", alpha=0.30, linestyle="--", linewidth=0.5)
+    ax.grid(axis="y", which="minor", alpha=0.15, linestyle=":", linewidth=0.4)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    ax.legend(loc="upper right", fontsize=8, frameon=False)
     fig.tight_layout()
     return fig

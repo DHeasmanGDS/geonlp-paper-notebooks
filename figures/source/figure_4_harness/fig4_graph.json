@@ -1,0 +1,448 @@
+{
+ "root": "porphyry",
+ "expanded": [
+  "porphyry",
+  "monzonite",
+  "epithermal",
+  "diorite",
+  "granodiorite",
+  "molybdenite",
+  "age"
+ ],
+ "nodes": [
+  {
+   "id": "porphyry",
+   "root": true
+  },
+  {
+   "id": "monzonite",
+   "introduced_by": "porphyry",
+   "count": 16831
+  },
+  {
+   "id": "epithermal",
+   "introduced_by": "porphyry",
+   "count": 8756
+  },
+  {
+   "id": "diorite",
+   "introduced_by": "porphyry",
+   "count": 20254
+  },
+  {
+   "id": "skarn",
+   "introduced_by": "porphyry",
+   "count": 11598
+  },
+  {
+   "id": "granodiorite",
+   "introduced_by": "porphyry",
+   "count": 19233
+  },
+  {
+   "id": "molybdenite",
+   "introduced_by": "porphyry",
+   "count": 4811
+  },
+  {
+   "id": "quartz",
+   "introduced_by": "monzonite",
+   "count": 93217
+  },
+  {
+   "id": "rock",
+   "introduced_by": "monzonite",
+   "count": 19794
+  },
+  {
+   "id": "granite",
+   "introduced_by": "monzonite",
+   "count": 17183
+  },
+  {
+   "id": "monzonitic",
+   "introduced_by": "monzonite",
+   "count": 11216
+  },
+  {
+   "id": "biotite",
+   "introduced_by": "monzonite",
+   "count": 9665
+  },
+  {
+   "id": "dike",
+   "introduced_by": "monzonite",
+   "count": 6244
+  },
+  {
+   "id": "syenite",
+   "introduced_by": "monzonite",
+   "count": 6177
+  },
+  {
+   "id": "deposit",
+   "introduced_by": "epithermal",
+   "count": 28601
+  },
+  {
+   "id": "gold",
+   "introduced_by": "epithermal",
+   "count": 16976
+  },
+  {
+   "id": "vein",
+   "introduced_by": "epithermal",
+   "count": 9771
+  },
+  {
+   "id": "neutron",
+   "introduced_by": "epithermal",
+   "count": 8945
+  },
+  {
+   "id": "low",
+   "introduced_by": "epithermal",
+   "count": 8266
+  },
+  {
+   "id": "system",
+   "introduced_by": "epithermal",
+   "count": 8166
+  },
+  {
+   "id": "mineralization",
+   "introduced_by": "epithermal",
+   "count": 7994
+  },
+  {
+   "id": "sulfidation",
+   "introduced_by": "epithermal",
+   "count": 7395
+  },
+  {
+   "id": "type",
+   "introduced_by": "epithermal",
+   "count": 6288
+  },
+  {
+   "id": "dioritic",
+   "introduced_by": "diorite",
+   "count": 28664
+  },
+  {
+   "id": "gabbro",
+   "introduced_by": "diorite",
+   "count": 28385
+  },
+  {
+   "id": "hornblende",
+   "introduced_by": "diorite",
+   "count": 16562
+  },
+  {
+   "id": "granodioritic",
+   "introduced_by": "granodiorite",
+   "count": 18955
+  },
+  {
+   "id": "tonalite",
+   "introduced_by": "granodiorite",
+   "count": 17047
+  },
+  {
+   "id": "sample",
+   "introduced_by": "granodiorite",
+   "count": 14401
+  },
+  {
+   "id": "age",
+   "introduced_by": "granodiorite",
+   "count": 13522
+  },
+  {
+   "id": "pyrite",
+   "introduced_by": "molybdenite",
+   "count": 12153
+  },
+  {
+   "id": "chalcopyrite",
+   "introduced_by": "molybdenite",
+   "count": 12064
+  },
+  {
+   "id": "mineral",
+   "introduced_by": "molybdenite",
+   "count": 6316
+  },
+  {
+   "id": "ore",
+   "introduced_by": "molybdenite",
+   "count": 5420
+  },
+  {
+   "id": "dating",
+   "introduced_by": "molybdenite",
+   "count": 5067
+  }
+ ],
+ "edges": [
+  {
+   "from": "porphyry",
+   "to": "monzonite",
+   "count": 16831
+  },
+  {
+   "from": "porphyry",
+   "to": "epithermal",
+   "count": 8756
+  },
+  {
+   "from": "porphyry",
+   "to": "diorite",
+   "count": 20254
+  },
+  {
+   "from": "porphyry",
+   "to": "skarn",
+   "count": 11598
+  },
+  {
+   "from": "porphyry",
+   "to": "granodiorite",
+   "count": 19233
+  },
+  {
+   "from": "porphyry",
+   "to": "molybdenite",
+   "count": 4811
+  },
+  {
+   "from": "monzonite",
+   "to": "quartz",
+   "count": 93217
+  },
+  {
+   "from": "monzonite",
+   "to": "rock",
+   "count": 19794
+  },
+  {
+   "from": "monzonite",
+   "to": "granite",
+   "count": 17183
+  },
+  {
+   "from": "monzonite",
+   "to": "granodiorite",
+   "count": 12507
+  },
+  {
+   "from": "monzonite",
+   "to": "diorite",
+   "count": 11357
+  },
+  {
+   "from": "monzonite",
+   "to": "monzonitic",
+   "count": 11216
+  },
+  {
+   "from": "monzonite",
+   "to": "biotite",
+   "count": 9665
+  },
+  {
+   "from": "monzonite",
+   "to": "dike",
+   "count": 6244
+  },
+  {
+   "from": "monzonite",
+   "to": "syenite",
+   "count": 6177
+  },
+  {
+   "from": "epithermal",
+   "to": "deposit",
+   "count": 28601
+  },
+  {
+   "from": "epithermal",
+   "to": "gold",
+   "count": 16976
+  },
+  {
+   "from": "epithermal",
+   "to": "vein",
+   "count": 9771
+  },
+  {
+   "from": "epithermal",
+   "to": "neutron",
+   "count": 8945
+  },
+  {
+   "from": "epithermal",
+   "to": "low",
+   "count": 8266
+  },
+  {
+   "from": "epithermal",
+   "to": "system",
+   "count": 8166
+  },
+  {
+   "from": "epithermal",
+   "to": "mineralization",
+   "count": 7994
+  },
+  {
+   "from": "epithermal",
+   "to": "sulfidation",
+   "count": 7395
+  },
+  {
+   "from": "epithermal",
+   "to": "type",
+   "count": 6288
+  },
+  {
+   "from": "diorite",
+   "to": "quartz",
+   "count": 88348
+  },
+  {
+   "from": "diorite",
+   "to": "rock",
+   "count": 42746
+  },
+  {
+   "from": "diorite",
+   "to": "granite",
+   "count": 28778
+  },
+  {
+   "from": "diorite",
+   "to": "dioritic",
+   "count": 28664
+  },
+  {
+   "from": "diorite",
+   "to": "gabbro",
+   "count": 28385
+  },
+  {
+   "from": "diorite",
+   "to": "granodiorite",
+   "count": 22115
+  },
+  {
+   "from": "diorite",
+   "to": "hornblende",
+   "count": 16562
+  },
+  {
+   "from": "diorite",
+   "to": "dike",
+   "count": 12599
+  },
+  {
+   "from": "diorite",
+   "to": "biotite",
+   "count": 12561
+  },
+  {
+   "from": "granodiorite",
+   "to": "granite",
+   "count": 42563
+  },
+  {
+   "from": "granodiorite",
+   "to": "rock",
+   "count": 36892
+  },
+  {
+   "from": "granodiorite",
+   "to": "quartz",
+   "count": 31102
+  },
+  {
+   "from": "granodiorite",
+   "to": "biotite",
+   "count": 23448
+  },
+  {
+   "from": "granodiorite",
+   "to": "granodioritic",
+   "count": 18955
+  },
+  {
+   "from": "granodiorite",
+   "to": "tonalite",
+   "count": 17047
+  },
+  {
+   "from": "granodiorite",
+   "to": "sample",
+   "count": 14401
+  },
+  {
+   "from": "granodiorite",
+   "to": "age",
+   "count": 13522
+  },
+  {
+   "from": "molybdenite",
+   "to": "quartz",
+   "count": 12749
+  },
+  {
+   "from": "molybdenite",
+   "to": "pyrite",
+   "count": 12153
+  },
+  {
+   "from": "molybdenite",
+   "to": "chalcopyrite",
+   "count": 12064
+  },
+  {
+   "from": "molybdenite",
+   "to": "deposit",
+   "count": 8950
+  },
+  {
+   "from": "molybdenite",
+   "to": "vein",
+   "count": 8186
+  },
+  {
+   "from": "molybdenite",
+   "to": "age",
+   "count": 7899
+  },
+  {
+   "from": "molybdenite",
+   "to": "mineral",
+   "count": 6316
+  },
+  {
+   "from": "molybdenite",
+   "to": "ore",
+   "count": 5420
+  },
+  {
+   "from": "molybdenite",
+   "to": "dating",
+   "count": 5067
+  },
+  {
+   "from": "molybdenite",
+   "to": "sample",
+   "count": 4437
+  }
+ ],
+ "mode": "root pmi/6; expansions count/10 (JS default before commit 8108f4b, 2026-08-15)",
+ "source": "https://app.terra-datasystems.com/api/network/expand",
+ "snapshot": "2026-05-18"
+}

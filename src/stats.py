@@ -87,7 +87,7 @@ def representative_subset(engine: Engine, snapshot_date: str,
         SELECT
             word AS term,
             count AS snippets,
-            count * mining_tokens_per_doc AS total_tokens_approx
+            count::bigint * mining_tokens_per_doc AS total_tokens_approx
         FROM term_counts
         WHERE mining_max_acquired = :mining_max_acquired
           AND word = ANY(:terms)
@@ -236,3 +236,51 @@ def all_seed_terms(engine: Engine, snapshot_date: str) -> pd.DataFrame:
         return pd.read_sql(sql, conn, params={
             "mining_max_acquired": snapshot_date,
         })
+
+
+def corpus_headline_for_cohort(engine: Engine, snapshot_date: str,
+                               terms: list[str]) -> dict:
+    """Headline statistics restricted to the paper's submission cohort.
+
+    The manuscript reports the corpus as of its 2026-08-15 cutoff: the
+    38,311 terms flagged `in_2026_05_18_snapshot == yes` in Supplementary
+    Material S1 (data/supplementary_s1_seed_terms.csv). Per-term rows are
+    frozen at mining time under the snapshot pin, so mining that continued
+    after the cutoff extends the corpus without altering this cohort --
+    restricting the aggregate to the S1 term list reproduces the published
+    headline numbers exactly, whenever it is run.
+    """
+    sql = text("""
+        SELECT
+            MIN(mining_max_acquired)   AS snapshot_max_acquired,
+            MIN(mining_total_docs)     AS total_docs,
+            MIN(mining_tokens_per_doc) AS tokens_per_doc,
+            COUNT(*)                   AS mined_terms,
+            SUM(count)                 AS total_snippets
+        FROM term_counts
+        WHERE mining_max_acquired = :mining_max_acquired
+          AND word = ANY(:terms)
+    """)
+    lowered = [t.lower() for t in terms]
+    with engine.connect() as conn:
+        row = conn.execute(sql, {"mining_max_acquired": snapshot_date,
+                                 "terms": lowered}).fetchone()
+        coc = conn.execute(text("""
+            SELECT COUNT(*) FROM term_cooccurrence
+            WHERE mining_max_acquired = :mining_max_acquired
+              AND word_1 = ANY(:terms)
+        """), {"mining_max_acquired": snapshot_date,
+               "terms": lowered}).fetchone()
+    total_docs = int(row.total_docs or 0)
+    tokens_per_doc = int(row.tokens_per_doc or TOKENS_PER_DOCUMENT)
+    total_snippets = int(row.total_snippets or 0)
+    return {
+        "snapshot_max_acquired": str(row.snapshot_max_acquired),
+        "total_docs": total_docs,
+        "tokens_per_doc": tokens_per_doc,
+        "total_tokens": total_docs * tokens_per_doc,
+        "mined_terms": int(row.mined_terms or 0),
+        "total_snippets": total_snippets,
+        "estimated_corpus_tokens": total_snippets * tokens_per_doc,
+        "total_partner_rows": int(coc[0] or 0) if coc else 0,
+    }

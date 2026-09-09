@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Figure 4 render</title>
+<style>
+  @font-face { font-family: 'Roboto'; font-weight: 400; src: url(Roboto-400.ttf) format('truetype'); }
+  @font-face { font-family: 'Roboto'; font-weight: 500; src: url(Roboto-500.ttf) format('truetype'); }
+  @font-face { font-family: 'Roboto'; font-weight: 700; src: url(Roboto-700.ttf) format('truetype'); }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  /* Same aspect as the original screenshot (634 x 579), rendered large. */
+  #net-canvas { width: 1240px; height: 1130px; background: #ffffff; }
+</style>
+<script src="vis-network.min.js"></script>
+</head>
+<body>
+<div id="net-canvas"></div>
+<script id="graph-data" type="application/json">__GRAPH__</script>
+<script>
+// Faithful re-render of the companion web application's /network view.
+// Options, colours and sizing formulas are copied verbatim from
+// geo_nlp_portal/static/js/network-graph.js. The only deliberate difference is a
+// fixed layout seed so the render is reproducible.
+(function () {
+  var G = JSON.parse(document.getElementById('graph-data').textContent);
+  var container = document.getElementById('net-canvas');
+
+  // Colours as the site defines them (main.css light theme + network-graph.js).
+  var COLOR_CENTER   = '#d99e2b';   // --accent
+  var COLOR_PARTNER  = '#14628f';   // --primary-light
+  var COLOR_EXPANDED = '#94a3b8';
+  var COLOR_EDGE     = '#cbd5e1';
+
+  var nodes = new vis.DataSet();
+  var edges = new vis.DataSet();
+  var expanded = {};
+  G.expanded.forEach(function (t) { expanded[t] = true; });
+
+  G.nodes.forEach(function (n) {
+    if (n.root) {
+      nodes.add({
+        id: n.id, label: n.id,
+        color: { background: COLOR_CENTER, border: COLOR_CENTER },
+        font: { color: '#1f2937', size: 18, face: 'Roboto', bold: true },
+        shape: 'dot', size: 30, x: 0, y: 0, fixed: { x: true, y: true },
+      });
+    } else {
+      var c = expanded[n.id] ? COLOR_EXPANDED : COLOR_PARTNER;
+      nodes.add({
+        id: n.id, label: n.id,
+        color: { background: c, border: c },
+        value: Math.log10(Math.max(n.count, 1) + 9),   // gentle log scale, as in the app
+      });
+    }
+  });
+  G.edges.forEach(function (e) {
+    var pair = [e.from, e.to].sort();
+    edges.add({ id: pair[0] + '|' + pair[1], from: e.from, to: e.to, value: e.count });
+  });
+
+  var options = {
+    nodes: {
+      shape: 'dot',
+      font: { size: 14, face: 'Roboto', color: '#1f2937' },
+      borderWidth: 2,
+      scaling: { min: 14, max: 36, label: { enabled: true, min: 12, max: 18 } },
+    },
+    edges: {
+      color: { color: COLOR_EDGE, highlight: COLOR_PARTNER },
+      smooth: { type: 'continuous', roundness: 0.2 },
+      scaling: { min: 1, max: 8, label: { enabled: false } },
+    },
+    physics: {
+      enabled: true,
+      solver: 'barnesHut',
+      barnesHut: { gravitationalConstant: -8000, centralGravity: 0.25,
+                   springLength: 140, springConstant: 0.04, damping: 0.4 },
+      stabilization: { enabled: true, iterations: 600, fit: true },
+    },
+    layout: { randomSeed: 314159 },
+    interaction: { hover: false, navigationButtons: false },
+  };
+
+  var network = new vis.Network(container, { nodes: nodes, edges: edges }, options);
+  window.network = network;
+  window.__stable = false;
+  network.once('stabilizationIterationsDone', function () {
+    network.setOptions({ physics: { enabled: false } });
+    network.fit({ animation: false });
+    // The original screenshot was taken with the root SELECTED - that is why the caption
+    // describes it as light blue: vis-network's default selection highlight, not a
+    // configured colour. Reproduce that state.
+    network.selectNodes([G.root]);
+    setTimeout(function () { window.__stable = true; }, 300);
+  });
+})();
+</script>
+</body></html>
