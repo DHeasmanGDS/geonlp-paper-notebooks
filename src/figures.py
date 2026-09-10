@@ -215,10 +215,15 @@ def figure_cooccurrence_network(G: nx.Graph,
 def figure_wordcloud(partner_counts: dict[str, int],
                      *,
                      max_words: int = 50,
-                     background: str = "white") -> plt.Figure:
+                     background: str = "white",
+                     scale: int = 1) -> plt.Figure:
     """Render a word cloud of partner-term raw counts.
 
-    Expects a dict {partner_term: snippet_count}.
+    Expects a dict {partner_term: snippet_count}. `scale` multiplies the
+    rendering resolution only — wordcloud computes placement on the
+    width x height canvas and then draws at scale x, so the layout is
+    identical at every scale. Pair scale=2 with save_figure(dpi=600) for
+    publication output (>= 500 dpi at 90 mm single column).
     """
     from wordcloud import WordCloud  # imported lazily to keep top-level cheap
 
@@ -227,6 +232,7 @@ def figure_wordcloud(partner_counts: dict[str, int],
         max_words=max_words,
         width=1400,
         height=900,
+        scale=scale,
         colormap="viridis",
         prefer_horizontal=0.9,
         relative_scaling=0.4,
@@ -238,6 +244,40 @@ def figure_wordcloud(partner_counts: dict[str, int],
     ax.set_axis_off()
     fig.tight_layout()
     return fig
+
+
+def export_publication_png(src_name: str, dst_name: str, *,
+                           aspect: float = 1.6,
+                           dpi: int = 600,
+                           margin_frac: float = 0.01) -> str:
+    """Turn a saved figure PNG into the journal-upload file: trim the
+    matplotlib margins to the drawn content, add a small uniform white
+    margin, and pad symmetrically to the target aspect ratio (the
+    manuscript's figure frame is 8:5). Writes `dpi` into the PNG metadata
+    so automated artwork checks read the intended print resolution.
+
+    Both names are stems under figures/ ("figure_5_wordcloud_porphyry").
+    Returns the path written. Fully deterministic for a deterministic input.
+    """
+    from PIL import Image, ImageChops
+
+    src = FIGURE_DIR / f"{src_name}.png"
+    dst = FIGURE_DIR / f"{dst_name}.png"
+
+    img = Image.open(src).convert("RGB")
+    white = Image.new("RGB", img.size, (255, 255, 255))
+    bbox = ImageChops.difference(img, white).getbbox()
+    if bbox:
+        img = img.crop(bbox)
+
+    margin = round(max(img.size) * margin_frac)
+    w, h = img.width + 2 * margin, img.height + 2 * margin
+    target_w = max(w, round(h * aspect))
+    target_h = max(h, round(target_w / aspect))
+    canvas = Image.new("RGB", (target_w, target_h), (255, 255, 255))
+    canvas.paste(img, ((target_w - img.width) // 2, (target_h - img.height) // 2))
+    canvas.save(dst, dpi=(dpi, dpi))
+    return str(dst)
 
 
 def figure_snippet_distribution_msc_anchor(df_top: pd.DataFrame,

@@ -32,6 +32,17 @@ The published Figure 4 is a render of the web application's interactive network 
 https://app.terra-datasystems.com/api/network/expand?term=porphyry&order=pmi&top_n=6
 ```
 
+## Figure 5 is generated here, verbatim
+
+The submitted Figure 5 (the porphyry word cloud) **is** this repo's committed
+`figures/figure_5_wordcloud_porphyry_publication.png`, byte for byte. Notebook 03 renders it with
+a fixed seed (`random_state=42`) and exports it at journal resolution, so a re-run under the
+pinned environment reproduces the same layout deterministically (across different wordcloud or
+freetype builds the placement is still seeded, though rasterized bytes may differ). An earlier
+pre-submission draft of this figure came from an unseeded interactive render whose layout could
+not be reproduced; it was replaced by this seeded render at submission (2026-09-10), same data
+and top-50-by-count content throughout.
+
 ## Setup
 
 ```bash
