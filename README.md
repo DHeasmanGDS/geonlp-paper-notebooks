@@ -7,6 +7,37 @@ Reproducible Jupyter notebooks that generate the corpus statistics, tables, and 
 
 This repo is **separate from the MSc notebooks** ([msc-geonlp-notebooks](https://github.com/DHeasmanGDS/msc-geonlp-notebooks)) so the MSc submission record stays untouched. These notebooks target the paper's corpus (snapshot pinned 2026-05-18, 18,660,524 xDD documents; submission cutoff 2026-08-15) and the production database that powers [app.terra-datasystems.com](https://app.terra-datasystems.com).
 
+## What you can run without database access
+
+The mined corpus itself cannot be redistributed: snippets and the tables derived from them are
+governed by xDD's Creative Commons Attribution-NonCommercial 4.0 licence, so this repository ships
+no database dump. Everything the paper reports is still inspectable without credentials:
+
+- **Committed outputs.** `tables/` holds Table 3 and Table 4 as CSV and LaTeX plus the supplementary
+  seed-term list; `figures/` holds Figures 3, 4 and 5 as submitted, including the
+  publication-resolution renders.
+- **Committed inputs.** `data/supplementary_s1_seed_terms.csv` defines the paper's term cohort, and
+  `data/figure_3_term_subset.csv` the Figure 3 term list together with its published values.
+- **A credential-free endpoint.** Any term's co-occurrence, PMI and NPMI values can be re-checked
+  through the public API, for example
+  <https://app.terra-datasystems.com/api/network/expand?term=porphyry&order=pmi&top_n=6>.
+- **Database-free demonstrations.** In the pipeline repository, notebooks `02_preprocess_demo.py`,
+  `03_pmi_walkthrough.py` and `04_in_stream_pruning_demo.py` run on synthetic input with no database
+  at all, and `05_mine_one_term.py` mines one term against the public xDD API.
+
+The four notebooks in *this* repository do need read access to the production PostgreSQL database,
+because their purpose is to assert the manuscript's published numbers against the live source. Without
+credentials, read them together with the committed outputs above: each notebook carries its executed
+output, including the passing verification cells.
+
+## Computational requirements
+
+Commodity x86-64 hardware. **No GPU is required and none is used.** Python 3.11 with the packages in
+`environment.yml`. Peak memory stays within about 1 GiB: the largest committed input is a 2.6 MB CSV,
+and the heaviest single step is rendering Figure 5 at publication resolution. Each notebook completes
+in minutes on a laptop, with runtime dominated by database round-trips rather than local computation;
+`03_figures.ipynb` is the longest, because it renders three figures.
+
 ## What this repo is for
 
 The data extraction, preprocessing, and statistics computation are done by the production application. Its code — services, mining workers, database schema, migrations, deployment manifests — is archived publicly at [geonlp-pipeline-paper-2026](https://github.com/DHeasmanGDS/geonlp-pipeline-paper-2026) (DOI: [10.5281/zenodo.20543278](https://doi.org/10.5281/zenodo.20543278)). The notebooks here **don't re-implement extraction**; they **query the database** and produce the paper's tables and figures:
